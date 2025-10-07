@@ -1,0 +1,33 @@
+Relatório Técnico – Etapa 3 – Sistema Completo
+
+Tema: Agendador Distribuído de Tarefas  
+Autora: Sabrina Xavier Almeida  
+Matrícula: [sua matrícula aqui]
+
+1. Diagrama de sequência cliente-servidor
+
+Cliente (Worker) → Servidor: Conecta via socket TCP  
+Cliente → Servidor: Envia job (string)  
+Servidor → Logger: Registra job recebido  
+Servidor → JobQueue: Enfileira job com prioridade e timeout  
+Servidor → Cliente: Confirma recebimento  
+Cliente: Simula execução do job  
+
+2. Mapeamento requisitos → código
+
+Fila de jobs com prioridade e timeout → job_queue.h / job_queue.cpp  
+Logging concorrente → logger.h / logger.cpp com std::mutex  
+Múltiplos workers → server.cpp com std::thread  
+Monitor CLI → função monitor_cli() em server.cpp  
+Cliente executa job → função simulate_job_execution() em client.cpp  
+
+3. Análise crítica com IA (LLM)
+
+Prompt usado:  
+"Analise o código de um servidor concorrente em C++ que recebe jobs via socket TCP, enfileira com prioridade e timeout, e registra logs com mutex. Quais riscos de concorrência existem e como mitigá-los?"
+
+Resumo da IA:  
+- Race conditions: mitigados com std::mutex em JobQueue e Logger  
+- Deadlocks: evitados com uso de lock_guard e ausência de múltiplos locks encadeados  
+- Starvation: possível se jobs com baixa prioridade nunca forem atendidos; pode ser mitigado com aging ou timeout forçado  
+- Robustez: uso de std::thread e condition_variable garante sincronização segura  
